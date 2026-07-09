@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Superstition Mountains — LIDAR Terrain</title>
 <style>
-  html,body{margin:0;height:100%;background:#0b1020;color:#cdd6f4;font:13px/1.5 system-ui,sans-serif;overflow:hidden}
-  #c{display:block;width:100vw;height:100vh}
+  html,body{margin:0;height:100%;background:#0b1020;color:#cdd6f4;font:13px/1.5 system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+  #c{display:block;width:100vw;height:100vh;touch-action:none;-webkit-user-select:none;user-select:none}
   #panel{position:fixed;top:12px;left:12px;background:rgba(17,22,40,.82);
     border:1px solid #2a3354;border-radius:10px;padding:12px 14px;max-width:280px;backdrop-filter:blur(6px)}
   #panel h1{margin:0 0 4px;font-size:15px;color:#fff}
@@ -44,6 +44,12 @@
   "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
   "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
 }}
+</script>
+<script>
+window.addEventListener('error', e=>{
+  const l=document.getElementById('loading');
+  if(l && l.style.display!=='none') l.textContent = 'Failed to load: '+(e.message||'unknown error');
+});
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -145,7 +151,14 @@ function labelSprite(text){
   c.width=w+pad*2; c.height=fs+pad*2;
   x.font=`600 ${fs}px system-ui,sans-serif`; x.textBaseline='middle';
   x.fillStyle='rgba(11,16,32,.82)'; x.strokeStyle='#89b4fa'; x.lineWidth=2;
-  const r=10; x.beginPath(); x.roundRect(1,1,c.width-2,c.height-2,r); x.fill(); x.stroke();
+  const rx=1, ry=1, rw=c.width-2, rh=c.height-2, r=10;
+  x.beginPath();
+  x.moveTo(rx+r,ry);
+  x.lineTo(rx+rw-r,ry); x.arcTo(rx+rw,ry,rx+rw,ry+r,r);
+  x.lineTo(rx+rw,ry+rh-r); x.arcTo(rx+rw,ry+rh,rx+rw-r,ry+rh,r);
+  x.lineTo(rx+r,ry+rh); x.arcTo(rx,ry+rh,rx,ry+rh-r,r);
+  x.lineTo(rx,ry+r); x.arcTo(rx,ry,rx+r,ry,r);
+  x.closePath(); x.fill(); x.stroke();
   x.fillStyle='#fff'; x.fillText(text,pad,c.height/2);
   const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));
